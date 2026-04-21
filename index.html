@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Canton Fair">
+<meta name="theme-color" content="#0a0a0a">
+<title>Canton Fair — Supplier Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #c9a96e;
+    --gold-dim: rgba(201,169,110,0.15);
+    --gold-border: rgba(201,169,110,0.25);
+    --bg: #0a0a0a;
+    --bg2: #111111;
+    --bg3: #181818;
+    --bg4: #202020;
+    --text: #f0ece4;
+    --text2: #a09890;
+    --text3: #585450;
+    --border: #222;
+    --red: #e05050;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; background: var(--bg); color: var(--text); font-family: 'Outfit', sans-serif; overflow-x: hidden; }
+  body { padding-top: var(--safe-top); }
+
+/* HEADER */
+#header {
+position: sticky; top: 0; z-index: 200;
+background: rgba(10,10,10,0.95);
+backdrop-filter: blur(12px);
+border-bottom: 1px solid var(–border);
+padding: 14px 16px 12px;
+}
+.header-top { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 14px; }
+.header-eyebrow { font-size: 10px; color: var(–gold); letter-spacing: 0.2em; text-transform: uppercase; font-weight: 600; margin-bottom: 2px; font-family: ‘DM Mono’, monospace; }
+.header-title { font-family: ‘DM Serif Display’, serif; font-size: 22px; color: var(–text); letter-spacing: -0.01em; }
+.btn-add {
+background: var(–gold); color: #0a0a0a; border: none; border-radius: 10px;
+padding: 10px 18px; font-weight: 700; font-size: 14px; cursor: pointer;
+font-family: ‘Outfit’, sans-serif; letter-spacing: 0.01em; white-space: nowrap;
+transition: opacity 0.15s;
+}
+.btn-add:active { opacity: 0.8; }
+
+/* STATS BAR */
+.stats-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+.stat-card { background: var(–bg2); border: 1px solid var(–border); border-radius: 10px; padding: 10px; text-align: center; }
+.stat-num { font-family: ‘DM Serif Display’, serif; font-size: 22px; color: var(–gold); }
+.stat-label { font-size: 10px; color: var(–text3); text-transform: uppercase; letter-spacing: 0.08em; margin-top: 1px; font-family: ‘DM Mono’, monospace; }
+
+/* SEARCH + FILTER */
+.search-input {
+width: 100%; background: var(–bg2); border: 1px solid var(–border); border-radius: 10px;
+padding: 10px 14px; color: var(–text); font-size: 14px; font-family: ‘Outfit’, sans-serif;
+outline: none; margin-bottom: 10px; transition: border-color 0.2s;
+}
+.search-input:focus { border-color: var(–gold-border); }
+.search-input::placeholder { color: var(–text3); }
+.filter-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+.filter-row::-webkit-scrollbar { display: none; }
+.filter-chip {
+white-space: nowrap; padding: 5px 12px; border-radius: 20px; font-size: 11px;
+border: 1px solid var(–border); background: var(–bg2); color: var(–text3);
+cursor: pointer; font-family: ‘Outfit’, sans-serif; transition: all 0.15s;
+}
+.filter-chip.active { border-color: var(–gold); background: var(–gold-dim); color: var(–gold); }
+
+/* LIST */
+#list-view { padding: 14px 16px 100px; }
+.empty-state { text-align: center; padding: 70px 20px; color: var(–text3); }
+.empty-icon { font-size: 44px; margin-bottom: 14px; }
+.empty-title { font-size: 16px; color: var(–text2); margin-bottom: 6px; font-family: ‘DM Serif Display’, serif; }
+.empty-sub { font-size: 13px; }
+
+/* SUPPLIER CARD */
+.supplier-card {
+background: var(–bg2); border: 1px solid var(–border); border-radius: 14px;
+margin-bottom: 10px; overflow: hidden; transition: border-color 0.2s;
+}
+.card-header { display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px; cursor: pointer; }
+.card-thumb {
+width: 54px; height: 54px; border-radius: 10px; object-fit: cover;
+flex-shrink: 0; border: 1px solid var(–border);
+}
+.card-thumb-placeholder {
+width: 54px; height: 54px; background: var(–bg3); border-radius: 10px;
+flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 22px;
+}
+.card-meta { flex: 1; min-width: 0; }
+.card-name { font-weight: 600; font-size: 15px; color: var(–text); margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card-tags { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-bottom: 4px; }
+.tag { font-size: 10px; background: var(–bg3); color: var(–text3); padding: 2px 8px; border-radius: 10px; font-family: ‘DM Mono’, monospace; }
+.card-price { font-size: 12px; color: var(–gold); font-family: ‘DM Mono’, monospace; }
+.card-chevron { color: var(–text3); font-size: 12px; padding-top: 4px; flex-shrink: 0; transition: transform 0.2s; }
+.card-chevron.open { transform: rotate(180deg); }
+
+/* CARD DETAIL */
+.card-detail { border-top: 1px solid var(–border); padding: 14px 16px; display: none; }
+.card-detail.open { display: block; }
+.detail-section { margin-bottom: 14px; }
+.detail-label { font-size: 10px; color: var(–gold); font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 5px; font-family: ‘DM Mono’, monospace; }
+.detail-value { font-size: 13px; color: var(–text2); line-height: 1.6; }
+.detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+.contact-box { background: var(–bg); border-radius: 10px; padding: 12px; margin-bottom: 14px; }
+.contact-name { font-size: 14px; color: var(–text); font-weight: 500; margin-bottom: 6px; }
+.contact-items { display: flex; gap: 8px; flex-wrap: wrap; }
+.contact-item { font-size: 11px; color: var(–text3); font-family: ‘DM Mono’, monospace; }
+.photo-grid { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+.photo-thumb { width: 80px; height: 80px; object-fit: cover; border-radius: 8px; border: 1px solid var(–border); }
+.rating-badge { display: inline-block; font-size: 12px; color: var(–text2); margin-bottom: 12px; }
+.card-actions { display: flex; gap: 8px; }
+.btn-edit { flex: 1; padding: 10px; background: var(–bg3); color: var(–gold); border: 1px solid var(–border); border-radius: 8px; cursor: pointer; font-size: 13px; font-family: ‘Outfit’, sans-serif; transition: background 0.15s; }
+.btn-edit:active { background: var(–bg4); }
+.btn-delete { padding: 10px 14px; background: transparent; color: var(–red); border: 1px solid rgba(224,80,80,0.25); border-radius: 8px; cursor: pointer; font-size: 13px; font-family: ‘Outfit’, sans-serif; }
+
+/* FORM VIEW */
+#form-view { display: none; padding: 0 0 100px; }
+#form-view.active { display: block; }
+.form-header {
+position: sticky; top: 0; z-index: 200;
+background: rgba(10,10,10,0.95); backdrop-filter: blur(12px);
+border-bottom: 1px solid var(–border); padding: 14px 16px;
+}
+.btn-back { background: none; border: none; color: var(–gold); cursor: pointer; font-size: 13px; padding: 0; font-family: ‘Outfit’, sans-serif; margin-bottom: 4px; display: block; }
+.form-title { font-family: ‘DM Serif Display’, serif; font-size: 22px; color: var(–text); }
+.form-body { padding: 18px 16px; }
+.field { margin-bottom: 16px; }
+.field-label { display: block; font-size: 10px; color: var(–gold); font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 6px; font-family: ‘DM Mono’, monospace; }
+.field input, .field select, .field textarea {
+width: 100%; background: var(–bg2); border: 1px solid var(–border); border-radius: 10px;
+padding: 10px 14px; color: var(–text); font-size: 14px; font-family: ‘Outfit’, sans-serif;
+outline: none; transition: border-color 0.2s; appearance: none; -webkit-appearance: none;
+}
+.field input:focus, .field select:focus, .field textarea:focus { border-color: var(–gold-border); }
+.field input::placeholder, .field textarea::placeholder { color: var(–text3); }
+.field textarea { resize: vertical; min-height: 70px; }
+.field select { background-image: url(“data:image/svg+xml,%3Csvg xmlns=‘http://www.w3.org/2000/svg’ width=‘12’ height=‘8’ viewBox=‘0 0 12 8’%3E%3Cpath d=‘M1 1l5 5 5-5’ stroke=’%23585450’ stroke-width=‘1.5’ fill=‘none’ stroke-linecap=‘round’/%3E%3C/svg%3E”); background-repeat: no-repeat; background-position: right 14px center; padding-right: 36px; }
+.field-row { display: grid; gap: 10px; }
+.field-row.cols2 { grid-template-columns: 1fr 1fr; }
+.field-row.cols3 { grid-template-columns: 1fr 1fr 80px; }
+.divider { border: none; border-top: 1px solid var(–border); margin: 20px 0; }
+
+/* RATING PICKER */
+.rating-picker { display: flex; gap: 8px; flex-wrap: wrap; }
+.rating-opt {
+padding: 7px 14px; border-radius: 20px; font-size: 12px; cursor: pointer;
+border: 1px solid var(–border); background: var(–bg2); color: var(–text3);
+font-family: ‘Outfit’, sans-serif; transition: all 0.15s;
+}
+.rating-opt.selected { border-color: var(–gold); background: var(–gold-dim); color: var(–gold); }
+
+/* IMAGE UPLOAD */
+.img-drop {
+border: 2px dashed var(–gold-border); border-radius: 10px; padding: 18px;
+text-align: center; cursor: pointer; background: var(–gold-dim); color: var(–gold);
+font-size: 13px; margin-bottom: 10px; transition: background 0.2s;
+}
+.img-drop:active { background: rgba(201,169,110,0.2); }
+.img-preview { display: flex; flex-wrap: wrap; gap: 8px; }
+.img-wrap { position: relative; }
+.img-wrap img { width: 72px; height: 72px; object-fit: cover; border-radius: 8px; border: 1px solid var(–border); display: block; }
+.img-remove {
+position: absolute; top: -6px; right: -6px; background: var(–red); color: #fff;
+border: none; border-radius: 50%; width: 18px; height: 18px; font-size: 10px;
+cursor: pointer; display: flex; align-items: center; justify-content: center; line-height: 1;
+}
+
+/* FORM ACTIONS */
+.form-actions { display: flex; gap: 10px; margin-top: 24px; }
+.btn-save {
+flex: 1; padding: 14px; background: var(–gold); color: #0a0a0a;
+border: none; border-radius: 10px; font-weight: 700; font-size: 15px;
+cursor: pointer; font-family: ‘Outfit’, sans-serif; transition: opacity 0.15s;
+}
+.btn-save:disabled { opacity: 0.4; cursor: not-allowed; }
+.btn-save:not(:disabled):active { opacity: 0.85; }
+.btn-cancel {
+padding: 14px 20px; background: transparent; color: var(–text3);
+border: 1px solid var(–border); border-radius: 10px; cursor: pointer; font-family: ‘Outfit’, sans-serif;
+}
+
+/* ANIMATIONS */
+@keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+.supplier-card { animation: fadeUp 0.25s ease both; }
+</style>
+
+</head>
+<body>
+
+<!-- LIST VIEW -->
+
+<div id="list-view-wrap">
+  <div id="header">
+    <div class="header-top">
+      <div>
+        <div class="header-eyebrow">Canton Fair 2026</div>
+        <div class="header-title">Supplier Tracker</div>
+      </div>
+      <button class="btn-add" onclick="openAdd()">+ Add</button>
+    </div>
+    <div class="stats-bar">
+      <div class="stat-card"><div class="stat-num" id="stat-total">0</div><div class="stat-label">Total</div></div>
+      <div class="stat-card"><div class="stat-num" id="stat-hot">0</div><div class="stat-label">🔥 Hot</div></div>
+      <div class="stat-card"><div class="stat-num" id="stat-int">0</div><div class="stat-label">✅ Good</div></div>
+    </div>
+    <input class="search-input" id="search-input" placeholder="Search companies, products…" oninput="renderList()" />
+    <div class="filter-row" id="filter-row"></div>
+  </div>
+  <div id="list-view"></div>
+</div>
+
+<!-- FORM VIEW -->
+
+<div id="form-view">
+  <div class="form-header">
+    <button class="btn-back" onclick="closeForm()">← Back</button>
+    <div class="form-title" id="form-title">New Supplier</div>
+  </div>
+  <div class="form-body">
+    <input type="hidden" id="f-id">
+
+```
+<div class="field">
+  <label class="field-label">Company Name *</label>
+  <input id="f-company" placeholder="e.g. Guangzhou Hao Tai Electronics Co." />
+</div>
+
+<div class="field-row cols2">
+  <div class="field">
+    <label class="field-label">Booth Number</label>
+    <input id="f-booth" placeholder="e.g. 13.2 B08" />
+  </div>
+  <div class="field">
+    <label class="field-label">Category</label>
+    <select id="f-category">
+      <option value="">Select…</option>
+      <option>Electronics</option><option>Apparel & Textiles</option>
+      <option>Hardware & Tools</option><option>Furniture</option>
+      <option>Packaging</option><option>Cosmetics & Personal Care</option>
+      <option>Food & Beverage</option><option>Sports & Outdoors</option>
+      <option>Toys & Games</option><option>Other</option>
+    </select>
+  </div>
+</div>
+
+<div class="field">
+  <label class="field-label">Products / Items</label>
+  <textarea id="f-products" placeholder="e.g. Wireless earbuds, phone cases, USB-C hubs"></textarea>
+</div>
+
+<div class="field-row cols3">
+  <div class="field">
+    <label class="field-label">Price Min</label>
+    <input id="f-price-min" placeholder="0.50" />
+  </div>
+  <div class="field">
+    <label class="field-label">Price Max</label>
+    <input id="f-price-max" placeholder="5.00" />
+  </div>
+  <div class="field">
+    <label class="field-label">Currency</label>
+    <select id="f-currency">
+      <option>USD</option><option>CNY</option><option>EUR</option><option>INR</option>
+    </select>
+  </div>
+</div>
+
+<div class="field-row cols2">
+  <div class="field">
+    <label class="field-label">MOQ</label>
+    <input id="f-moq" placeholder="500" />
+  </div>
+  <div class="field">
+    <label class="field-label">MOQ Unit</label>
+    <select id="f-moq-unit">
+      <option>pcs</option><option>sets</option><option>kg</option><option>boxes</option><option>cartons</option>
+    </select>
+  </div>
+</div>
+
+<div class="field-row cols2">
+  <div class="field">
+    <label class="field-label">Lead Time</label>
+    <input id="f-lead" placeholder="e.g. 30 days" />
+  </div>
+  <div class="field">
+    <label class="field-label">Sample Cost</label>
+    <input id="f-sample" placeholder="e.g. Free / $10" />
+  </div>
+</div>
+
+<hr class="divider">
+
+<div class="field">
+  <label class="field-label">Contact Name</label>
+  <input id="f-contact" placeholder="Sales rep name" />
+</div>
+
+<div class="field-row cols2">
+  <div class="field">
+    <label class="field-label">WeChat ID</label>
+    <input id="f-wechat" placeholder="WeChat ID" />
+  </div>
+  <div class="field">
+    <label class="field-label">Phone / WhatsApp</label>
+    <input id="f-phone" placeholder="+86…" />
+  </div>
+</div>
+
+<div class="field-row cols2">
+  <div class="field">
+    <label class="field-label">Email</label>
+    <input id="f-email" placeholder="contact@company.com" />
+  </div>
+  <div class="field">
+    <label class="field-label">Website / 1688</label>
+    <input id="f-website" placeholder="URL or store link" />
+  </div>
+</div>
+
+<hr class="divider">
+
+<div class="field">
+  <label class="field-label">Rating</label>
+  <div class="rating-picker" id="rating-picker">
+    <div class="rating-opt" data-val="🔥 Must Follow Up" onclick="selectRating(this)">🔥 Must Follow Up</div>
+    <div class="rating-opt" data-val="✅ Interested" onclick="selectRating(this)">✅ Interested</div>
+    <div class="rating-opt" data-val="⚠️ Maybe" onclick="selectRating(this)">⚠️ Maybe</div>
+    <div class="rating-opt" data-val="❌ Pass" onclick="selectRating(this)">❌ Pass</div>
+  </div>
+</div>
+
+<div class="field">
+  <label class="field-label">Notes</label>
+  <textarea id="f-notes" placeholder="Negotiation notes, impressions, next steps…" style="min-height:90px"></textarea>
+</div>
+
+<div class="field">
+  <label class="field-label">Product Photos</label>
+  <div class="img-drop" onclick="document.getElementById('img-input').click()">
+    📷 Tap to add photos
+    <input type="file" id="img-input" accept="image/*" multiple style="display:none" onchange="handleImages(this)">
+  </div>
+  <div class="img-preview" id="img-preview"></div>
+</div>
+
+<div class="form-actions">
+  <button class="btn-save" id="btn-save" onclick="saveSupplier()" disabled>Save Supplier</button>
+  <button class="btn-cancel" onclick="closeForm()">Cancel</button>
+</div>
+```
+
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = 'canton-fair-v2';
+const RATINGS = ['🔥 Must Follow Up','✅ Interested','⚠️ Maybe','❌ Pass'];
+let suppliers = [];
+let images = [];
+let selectedRating = '';
+let activeFilter = '';
+let editingId = null;
+
+// STORAGE
+function load() {
+  try { suppliers = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch { suppliers = []; }
+}
+function save() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(suppliers)); } catch {}
+}
+
+// INIT
+load();
+buildFilterRow();
+renderList();
+updateStats();
+
+function buildFilterRow() {
+  const row = document.getElementById('filter-row');
+  ['', ...RATINGS].forEach(r => {
+    const el = document.createElement('div');
+    el.className = 'filter-chip' + (activeFilter === r ? ' active' : '');
+    el.textContent = r || 'All';
+    el.onclick = () => { activeFilter = r; buildFilterRow(); renderList(); };
+    row.appendChild(el);
+  });
+}
+
+function updateStats() {
+  document.getElementById('stat-total').textContent = suppliers.length;
+  document.getElementById('stat-hot').textContent = suppliers.filter(s => s.rating === '🔥 Must Follow Up').length;
+  document.getElementById('stat-int').textContent = suppliers.filter(s => s.rating === '✅ Interested').length;
+}
+
+// LIST RENDER
+function renderList() {
+  const q = document.getElementById('search-input').value.toLowerCase();
+  const wrap = document.getElementById('list-view');
+  const filtered = suppliers.filter(s => {
+    const matchQ = !q || s.companyName.toLowerCase().includes(q) || (s.products||'').toLowerCase().includes(q) || (s.category||'').toLowerCase().includes(q);
+    const matchR = !activeFilter || s.rating === activeFilter;
+    return matchQ && matchR;
+  });
+
+  if (filtered.length === 0) {
+    wrap.innerHTML = `<div class="empty-state"><div class="empty-icon">🏭</div><div class="empty-title">${suppliers.length === 0 ? 'No suppliers yet' : 'No results'}</div><div class="empty-sub">${suppliers.length === 0 ? 'Hit + Add to log your first supplier' : 'Try a different search or filter'}</div></div>`;
+    return;
+  }
+
+  wrap.innerHTML = filtered.map(s => supplierCardHTML(s)).join('');
+}
+
+function supplierCardHTML(s) {
+  const thumb = s.images && s.images[0]
+    ? `<img class="card-thumb" src="${s.images[0].src}" alt="">`
+    : `<div class="card-thumb-placeholder">🏭</div>`;
+  const tags = [s.category && `<span class="tag">${s.category}</span>`, s.boothNumber && `<span style="font-size:10px;color:var(--text3);font-family:'DM Mono',monospace">#${s.boothNumber}</span>`, s.rating && `<span style="font-size:12px">${s.rating.split(' ')[0]}</span>`].filter(Boolean).join('');
+  const price = [s.minPrice && `${s.currency} ${s.minPrice}${s.maxPrice ? '–'+s.maxPrice : ''}`, s.moq && `MOQ ${s.moq} ${s.moqUnit}`].filter(Boolean).join(' · ');
+
+  return `<div class="supplier-card" id="card-${s.id}">
+    <div class="card-header" onclick="toggleCard('${s.id}')">
+      ${thumb}
+      <div class="card-meta">
+        <div class="card-name">${esc(s.companyName)}</div>
+        <div class="card-tags">${tags}</div>
+        ${price ? `<div class="card-price">${price}</div>` : ''}
+      </div>
+      <div class="card-chevron" id="chev-${s.id}">▾</div>
+    </div>
+    <div class="card-detail" id="detail-${s.id}">
+      ${s.products ? `<div class="detail-section"><div class="detail-label">Products</div><div class="detail-value">${esc(s.products)}</div></div>` : ''}
+      ${(s.leadTime || s.sampleCost) ? `<div class="detail-grid">${s.leadTime ? `<div><div class="detail-label">Lead Time</div><div class="detail-value">${esc(s.leadTime)}</div></div>` : ''}${s.sampleCost ? `<div><div class="detail-label">Sample Cost</div><div class="detail-value">${esc(s.sampleCost)}</div></div>` : ''}</div>` : ''}
+      ${(s.contactName || s.wechat || s.phone || s.email) ? `<div class="contact-box">${s.contactName ? `<div class="contact-name">${esc(s.contactName)}</div>` : ''}<div class="contact-items">${[s.wechat && `<span class="contact-item">💬 ${esc(s.wechat)}</span>`, s.phone && `<span class="contact-item">📞 ${esc(s.phone)}</span>`, s.email && `<span class="contact-item">✉️ ${esc(s.email)}</span>`].filter(Boolean).join('')}</div></div>` : ''}
+      ${s.notes ? `<div class="detail-section"><div class="detail-label">Notes</div><div class="detail-value">${esc(s.notes)}</div></div>` : ''}
+      ${s.images && s.images.length > 0 ? `<div class="photo-grid">${s.images.map(img => `<img class="photo-thumb" src="${img.src}" alt="">`).join('')}</div>` : ''}
+      ${s.rating ? `<div class="rating-badge">Status: ${esc(s.rating)}</div>` : ''}
+      <div class="card-actions">
+        <button class="btn-edit" onclick="openEdit('${s.id}')">✏️ Edit</button>
+        <button class="btn-delete" onclick="deleteSupplier('${s.id}')">🗑</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function toggleCard(id) {
+  const detail = document.getElementById('detail-' + id);
+  const chev = document.getElementById('chev-' + id);
+  const isOpen = detail.classList.contains('open');
+  detail.classList.toggle('open', !isOpen);
+  chev.classList.toggle('open', !isOpen);
+}
+
+function deleteSupplier(id) {
+  if (!confirm('Delete this supplier?')) return;
+  suppliers = suppliers.filter(s => s.id != id);
+  save(); renderList(); updateStats();
+}
+
+// FORM
+function openAdd() {
+  editingId = null;
+  images = [];
+  selectedRating = '';
+  document.getElementById('form-title').textContent = 'New Supplier';
+  clearForm();
+  showForm();
+}
+
+function openEdit(id) {
+  const s = suppliers.find(x => x.id == id);
+  if (!s) return;
+  editingId = id;
+  images = (s.images || []).map(i => ({...i}));
+  selectedRating = s.rating || '';
+  document.getElementById('form-title').textContent = 'Edit Supplier';
+  fillForm(s);
+  showForm();
+}
+
+function showForm() {
+  document.getElementById('list-view-wrap').style.display = 'none';
+  const fv = document.getElementById('form-view');
+  fv.style.display = 'block';
+  fv.classList.add('active');
+  window.scrollTo(0, 0);
+  renderImgPreview();
+  syncRatingPicker();
+  checkSaveBtn();
+}
+
+function closeForm() {
+  document.getElementById('list-view-wrap').style.display = '';
+  document.getElementById('form-view').style.display = 'none';
+}
+
+function clearForm() {
+  ['f-id','f-company','f-booth','f-products','f-price-min','f-price-max','f-moq','f-lead','f-sample','f-contact','f-wechat','f-phone','f-email','f-website','f-notes'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+  document.getElementById('f-category').value = '';
+  document.getElementById('f-currency').value = 'USD';
+  document.getElementById('f-moq-unit').value = 'pcs';
+  document.getElementById('img-preview').innerHTML = '';
+}
+
+function fillForm(s) {
+  const set = (id, val) => { const el = document.getElementById(id); if (el) el.value = val || ''; };
+  set('f-company', s.companyName); set('f-booth', s.boothNumber); set('f-products', s.products);
+  set('f-price-min', s.minPrice); set('f-price-max', s.maxPrice);
+  set('f-moq', s.moq); set('f-lead', s.leadTime); set('f-sample', s.sampleCost);
+  set('f-contact', s.contactName); set('f-wechat', s.wechat); set('f-phone', s.phone);
+  set('f-email', s.email); set('f-website', s.website); set('f-notes', s.notes);
+  document.getElementById('f-category').value = s.category || '';
+  document.getElementById('f-currency').value = s.currency || 'USD';
+  document.getElementById('f-moq-unit').value = s.moqUnit || 'pcs';
+  renderImgPreview();
+}
+
+function checkSaveBtn() {
+  const val = document.getElementById('f-company').value.trim();
+  document.getElementById('btn-save').disabled = !val;
+}
+document.getElementById('f-company').addEventListener('input', checkSaveBtn);
+
+function selectRating(el) {
+  selectedRating = el.dataset.val === selectedRating ? '' : el.dataset.val;
+  syncRatingPicker();
+}
+function syncRatingPicker() {
+  document.querySelectorAll('.rating-opt').forEach(el => {
+    el.classList.toggle('selected', el.dataset.val === selectedRating);
+  });
+}
+
+function handleImages(input) {
+  Array.from(input.files).forEach(file => {
+    const reader = new FileReader();
+    reader.onload = e => {
+      images.push({ id: Date.now() + Math.random(), src: e.target.result, name: file.name });
+      renderImgPreview();
+    };
+    reader.readAsDataURL(file);
+  });
+  input.value = '';
+}
+
+function renderImgPreview() {
+  const wrap = document.getElementById('img-preview');
+  wrap.innerHTML = images.map(img => `
+    <div class="img-wrap">
+      <img src="${img.src}" alt="${esc(img.name)}">
+      <button class="img-remove" onclick="removeImg('${img.id}')">✕</button>
+    </div>`).join('');
+}
+
+function removeImg(id) {
+  images = images.filter(i => i.id != id);
+  renderImgPreview();
+}
+
+function saveSupplier() {
+  const g = id => document.getElementById(id).value.trim();
+  const supplier = {
+    id: editingId || Date.now(),
+    companyName: g('f-company'), boothNumber: g('f-booth'), category: g('f-category'),
+    products: g('f-products'), minPrice: g('f-price-min'), maxPrice: g('f-price-max'),
+    currency: g('f-currency'), moq: g('f-moq'), moqUnit: g('f-moq-unit'),
+    leadTime: g('f-lead'), sampleCost: g('f-sample'), contactName: g('f-contact'),
+    wechat: g('f-wechat'), phone: g('f-phone'), email: g('f-email'),
+    website: g('f-website'), notes: g('f-notes'), rating: selectedRating,
+    images: images.map(i => ({...i})),
+    createdAt: editingId ? (suppliers.find(s => s.id == editingId)||{}).createdAt : new Date().toISOString(),
+  };
+  if (editingId) {
+    suppliers = suppliers.map(s => s.id == editingId ? supplier : s);
+  } else {
+    suppliers.unshift(supplier);
+  }
+  save(); renderList(); updateStats(); closeForm();
+}
+
+function esc(str) {
+  if (!str) return '';
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+</script>
+
+</body>
+</html>
